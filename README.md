@@ -6,6 +6,10 @@
 
 ![status](https://img.shields.io/badge/status-live-brightgreen) ![stack](https://img.shields.io/badge/stack-Next.js%20%C2%B7%20Three.js%20%C2%B7%20Prisma%20%C2%B7%20RAG-blue)
 
+### 🌐 Live: **[repoverse-nu.vercel.app](https://repoverse-nu.vercel.app)**
+
+Create a free account, paste any public GitHub repo URL, and explore it as a 3D city with the AI copilot.
+
 ---
 
 ## Platform modules
