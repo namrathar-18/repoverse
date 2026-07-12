@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth/user";
+import { prisma } from "@/lib/db";
+import Explorer from "@/components/Explorer";
+import type { RepoAnalysis } from "@/lib/types";
+
+export default async function ProjectDetail({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const user = await requireUser();
+  const project = await prisma.project.findFirst({
+    where: { id: params.id, userId: user.id },
+  });
+  if (!project) notFound();
+
+  const analysis = project.analysis as unknown as RepoAnalysis;
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between border-b border-edge px-5 py-2.5">
+        <div className="flex items-center gap-2 text-sm">
+          <Link href="/app/projects" className="text-slate-400 hover:text-white">
+            Projects
+          </Link>
+          <span className="text-slate-600">/</span>
+          <span className="font-medium">
+            {project.owner}/{project.name}
+          </span>
+        </div>
+        <a
+          href={project.repoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="text-xs text-accent hover:underline"
+        >
+          View on GitHub ↗
+        </a>
+      </div>
+      <div className="min-h-0 flex-1">
+        <Explorer initialAnalysis={analysis} showInput={false} />
+      </div>
+    </div>
+  );
+}

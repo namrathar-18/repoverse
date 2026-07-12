@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: repoverse-pg
+    environment:
+      POSTGRES_PASSWORD: repoverse
+      POSTGRES_DB: repoverse
+    ports:
+      - "5544:5432"
+    volumes:
+      - repoverse_pg:/var/lib/postgresql/data
+
+volumes:
+  repoverse_pg:

@@ -1,0 +1,81 @@
+// RepoVerse data model.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum UsageKind {
+  ANALYZE
+  CHAT
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String?
+  passwordHash String
+  plan         Plan         @default(FREE)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  projects     Project[]
+  apiKeys      ApiKey[]
+  usageEvents  UsageEvent[]
+}
+
+model Project {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  owner      String
+  name       String
+  repoUrl    String
+  fileCount  Int
+  totalLoc   Int
+  avgRisk    Float
+  edgeCount  Int      @default(0)
+  languages  Json
+  analysis   Json     // full RepoAnalysis snapshot
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name       String
+  prefix     String    // first 8 chars, shown in UI
+  hash       String    // sha-256 of the full key
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model UsageEvent {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  kind      UsageKind
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
