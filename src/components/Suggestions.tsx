@@ -5,9 +5,9 @@ import type { RepoAnalysis } from "@/lib/types";
 import type { AdvisorResult } from "@/lib/agent/advisor";
 
 const SEV_STYLE: Record<string, string> = {
-  high: "text-red-400 border-red-500/40 bg-red-500/10",
-  medium: "text-amber-400 border-amber-500/40 bg-amber-500/10",
-  low: "text-sky-400 border-sky-500/40 bg-sky-500/10",
+  high: "text-red-600 dark:text-red-400 border-red-500/40 bg-red-500/10",
+  medium: "text-amber-600 dark:text-amber-400 border-amber-500/40 bg-amber-500/10",
+  low: "text-sky-600 dark:text-sky-400 border-sky-500/40 bg-sky-500/10",
 };
 
 export default function Suggestions({ analysis }: { analysis: RepoAnalysis }) {
@@ -65,7 +65,7 @@ export default function Suggestions({ analysis }: { analysis: RepoAnalysis }) {
       </div>
 
       {error && (
-        <p className="mt-3 rounded-lg border border-risk/40 bg-risk/10 px-3 py-2 text-sm text-red-300">
+        <p className="mt-3 rounded-lg border border-risk/40 bg-risk/10 px-3 py-2 text-sm text-red-600 dark:text-red-300">
           {error}
         </p>
       )}
@@ -85,7 +85,7 @@ export default function Suggestions({ analysis }: { analysis: RepoAnalysis }) {
           </div>
           <div className="mt-3 flex items-center gap-2 text-sm">
             <span className="text-muted">Projected health gain:</span>
-            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-400">
+            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-600 dark:text-emerald-400">
               +{result.projectedHealthGain} pts
             </span>
           </div>

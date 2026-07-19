@@ -75,13 +75,13 @@ export default function ProjectView({ analysis }: { analysis: RepoAnalysis }) {
                 </h2>
                 <p className="mt-1 text-sm text-muted">{analysis.summary}</p>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                  <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-red-400">
+                  <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-red-600 dark:text-red-400">
                     {counts.high} high
                   </span>
-                  <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-amber-400">
+                  <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-400">
                     {counts.medium} medium
                   </span>
-                  <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-sky-400">
+                  <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-sky-600 dark:text-sky-400">
                     {counts.low} low
                   </span>
                   <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">
@@ -123,9 +123,9 @@ export default function ProjectView({ analysis }: { analysis: RepoAnalysis }) {
                       <span
                         className={`mt-0.5 text-[10px] ${
                           issue.severity === "high"
-                            ? "text-red-400"
+                            ? "text-red-600 dark:text-red-400"
                             : issue.severity === "medium"
-                            ? "text-amber-400"
+                            ? "text-amber-600 dark:text-amber-400"
                             : "text-faint"
                         }`}
                       >

@@ -108,10 +108,10 @@ export default function Explorer({
                 <span
                   className={`rounded-full px-2 py-0.5 font-semibold ${
                     analysis.stats.healthScore >= 70
-                      ? "bg-emerald-500/15 text-emerald-300"
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                       : analysis.stats.healthScore >= 40
-                      ? "bg-amber-500/15 text-amber-300"
-                      : "bg-red-500/15 text-red-300"
+                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                      : "bg-red-500/15 text-red-600 dark:text-red-300"
                   }`}
                 >
                   Health {analysis.stats.healthScore}
@@ -148,7 +148,7 @@ export default function Explorer({
                 complexity, heat is churn, red is risk. Then ask the copilot.
               </p>
               {error && (
-                <p className="mt-4 rounded-lg border border-risk/40 bg-risk/10 px-4 py-2 text-sm text-red-300">
+                <p className="mt-4 rounded-lg border border-risk/40 bg-risk/10 px-4 py-2 text-sm text-red-600 dark:text-red-300">
                   {error}
                 </p>
               )}
@@ -209,9 +209,9 @@ export default function Explorer({
                         <span
                           className={`mt-0.5 text-[10px] ${
                             issue.severity === "high"
-                              ? "text-red-400"
+                              ? "text-red-600 dark:text-red-400"
                               : issue.severity === "medium"
-                              ? "text-amber-400"
+                              ? "text-amber-600 dark:text-amber-400"
                               : "text-faint"
                           }`}
                         >
@@ -234,8 +234,8 @@ export default function Explorer({
               <div className="glass absolute bottom-4 left-4 z-10 rounded-lg px-3 py-2 text-[11px] text-muted">
                 <div className="flex items-center gap-4">
                   <span>▮ height = complexity</span>
-                  <span className="text-amber-400">▮ heat = churn</span>
-                  <span className="text-red-400">▮ red = risk</span>
+                  <span className="text-amber-600 dark:text-amber-400">▮ heat = churn</span>
+                  <span className="text-red-600 dark:text-red-400">▮ red = risk</span>
                 </div>
                 {topLanguages.length > 0 && (
                   <div className="mt-1 text-faint">

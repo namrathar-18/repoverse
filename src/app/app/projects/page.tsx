@@ -84,10 +84,10 @@ export default async function ProjectsPage() {
                   <span
                     className={
                       p.healthScore >= 70
-                        ? "text-emerald-300"
+                        ? "text-emerald-700 dark:text-emerald-300"
                         : p.healthScore >= 40
-                        ? "text-amber-300"
-                        : "text-red-300"
+                        ? "text-amber-700 dark:text-amber-300"
+                        : "text-red-600 dark:text-red-300"
                     }
                   >
                     health {Math.round(p.healthScore)}

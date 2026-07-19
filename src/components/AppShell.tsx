@@ -113,7 +113,7 @@ export default function AppShell({
                 </Link>
                 <button
                   onClick={logout}
-                  className="block w-full rounded px-3 py-2 text-left text-sm text-red-300 hover:bg-surface-2"
+                  className="block w-full rounded px-3 py-2 text-left text-sm text-red-600 dark:text-red-300 hover:bg-surface-2"
                 >
                   Sign out
                 </button>

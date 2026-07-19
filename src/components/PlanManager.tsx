@@ -56,7 +56,7 @@ export default function PlanManager({ current }: { current: Plan }) {
           Contact sales for Enterprise
         </a>
       </div>
-      {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-600 dark:text-red-300">{error}</p>}
       <p className="mt-2 text-xs text-faint">
         Pro activates instantly for evaluation. Production billing plugs into
         Stripe / Razorpay via the checkout webhook.

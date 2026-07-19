@@ -186,7 +186,7 @@ export default function AuthForm({
               />
             </div>
             {error && (
-              <p className="rounded-lg border border-risk/40 bg-risk/10 px-3 py-2 text-xs text-red-300">
+              <p className="rounded-lg border border-risk/40 bg-risk/10 px-3 py-2 text-xs text-red-600 dark:text-red-300">
                 {error}
               </p>
             )}

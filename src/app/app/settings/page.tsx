@@ -8,7 +8,7 @@ export const metadata = { title: "Settings · RepoVerse" };
 
 function Cell({ value }: { value: string | boolean }) {
   if (value === true)
-    return <span className="text-emerald-500 dark:text-emerald-400">✓</span>;
+    return <span className="text-emerald-500 dark:text-emerald-600 dark:text-emerald-400">✓</span>;
   if (value === false) return <span className="text-faint">—</span>;
   return <span className="text-body">{value}</span>;
 }

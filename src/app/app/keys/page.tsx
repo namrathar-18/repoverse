@@ -74,7 +74,7 @@ export default function ApiKeysPage() {
           Create key
         </button>
       </form>
-      {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {freshKey && (
         <div className="mt-4 rounded-lg border border-accent/40 bg-accent/5 p-4">
@@ -111,7 +111,7 @@ export default function ApiKeysPage() {
                   </span>
                   <button
                     onClick={() => remove(k.id)}
-                    className="text-red-300 hover:underline"
+                    className="text-red-600 dark:text-red-300 hover:underline"
                   >
                     Revoke
                   </button>

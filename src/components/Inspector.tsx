@@ -95,9 +95,9 @@ export default function Inspector({
                   <span
                     className={
                       i.severity === "high"
-                        ? "text-red-400"
+                        ? "text-red-600 dark:text-red-400"
                         : i.severity === "medium"
-                        ? "text-amber-400"
+                        ? "text-amber-600 dark:text-amber-400"
                         : "text-faint"
                     }
                   >
