@@ -47,8 +47,8 @@ html,
 body {
   height: 100%;
   margin: 0;
-  background: rgb(var(--canvas));
-  color: rgb(var(--body));
+  background-color: rgb(var(--canvas) / 1);
+  color: rgb(var(--body) / 1);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
