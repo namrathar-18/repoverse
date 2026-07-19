@@ -25,7 +25,11 @@ Create a free account, paste any public GitHub repo URL, and explore it as a 3D 
 
 ## Core capabilities
 
-- **Authentication & accounts** — email/password (bcrypt) with JWT httpOnly sessions and Edge-middleware-protected routes. Ready for SSO on Enterprise.
+- **Authentication & accounts** — email/password (bcrypt) plus **Google and GitHub OAuth sign-in**, JWT httpOnly sessions, and Edge-middleware-protected routes. Ready for SSO on Enterprise.
+- **Multi-agent AI** — six specialized agents (Copilot, **Architect, Security, Performance, Refactoring, Docs**) over one grounded, citation-validated engine.
+- **Issue detection engine** — committed secrets, insecure patterns (eval, SQL concatenation, XSS vectors), huge files, long functions, deep nesting, duplicate blocks, and **circular dependencies** (Tarjan SCC over the import graph).
+- **Repo health score** — 0–100 per repository from risk + issue mix, tracked per project and aggregated on the dashboard.
+- **Reports** — one-click Markdown / CSV / JSON exports of any analysis.
 - **3D code city** — a deterministic treemap rendered with React Three Fiber. All buildings draw in a single `InstancedMesh` for 60 FPS at scale.
 - **Static analysis** — per-file LOC, approximate cyclomatic complexity, function counts, and import/dependency edges.
 - **Git-history mining** — per-file churn and author counts drive the heat map.
@@ -81,6 +85,8 @@ npm run dev                          # http://localhost:3000
 | `AUTH_SECRET` | ✅ | Secret for signing session tokens. `openssl rand -hex 32`. |
 | `GROQ_API_KEY` | for copilot | Groq LLM (free tier) — <https://console.groq.com/keys>. |
 | `GEMINI_API_KEY` | alt | Google Gemini alternative — <https://aistudio.google.com/app/apikey>. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | optional | Enables "Continue with Google" (redirect URI: `/api/auth/google/callback`). |
+| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | optional | Enables "Continue with GitHub" (callback: `/api/auth/github/callback`). |
 | `GITHUB_TOKEN` | optional | Raises GitHub API rate limit for repo fetching. |
 
 ## Deploy (Vercel + managed Postgres)
