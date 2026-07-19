@@ -58,6 +58,8 @@ export async function POST(req: NextRequest) {
         totalLoc: analysis.stats.totalLoc,
         edgeCount: analysis.edges.length,
         avgRisk,
+        healthScore: analysis.stats.healthScore,
+        issueCount: analysis.issues.length,
         languages: analysis.stats.languages,
         analysis: analysis as object,
       },

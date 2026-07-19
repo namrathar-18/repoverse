@@ -25,6 +25,13 @@ export function makeContextBuilder(analysis: RepoAnalysis) {
 
   const knownPaths = analysis.files.map((f) => f.path);
 
+  const topIssues = (analysis.issues ?? []).slice(0, 15).map((i) => ({
+    kind: i.kind,
+    severity: i.severity,
+    path: i.path,
+    message: i.message,
+  }));
+
   return function build(question: string): CopilotContext {
     const retrieved = retrieve(question, index, 8).map((c) => ({
       path: c.path,
@@ -49,6 +56,7 @@ export function makeContextBuilder(analysis: RepoAnalysis) {
       retrieved,
       riskiest,
       dependencies,
+      issues: topIssues,
       knownPaths,
     };
   };

@@ -18,7 +18,18 @@ export async function POST(req: NextRequest) {
   const password = body.password ?? "";
 
   const user = await prisma.user.findUnique({ where: { email } });
-  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+  if (!user || !user.passwordHash) {
+    // No account, or an OAuth-only account with no password set.
+    return NextResponse.json(
+      {
+        error: user
+          ? "This account uses Google sign-in. Continue with Google instead."
+          : "Incorrect email or password.",
+      },
+      { status: 401 }
+    );
+  }
+  if (!(await verifyPassword(password, user.passwordHash))) {
     return NextResponse.json(
       { error: "Incorrect email or password." },
       { status: 401 }

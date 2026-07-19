@@ -4,6 +4,7 @@
 
 import { complete, activeProvider, type ChatMessage } from "@/lib/llm/client";
 import type { ChatResponse } from "@/lib/types";
+import { personaFor } from "./personas";
 
 export interface CopilotContext {
   repoName: string;
@@ -12,11 +13,13 @@ export interface CopilotContext {
   retrieved: Array<{ path: string; symbol: string; content: string }>;
   riskiest: Array<{ path: string; risk: number; reasons: string[] }>;
   dependencies: Array<{ path: string; imports: string[]; dependents: string[] }>;
+  issues?: Array<{ kind: string; severity: string; path: string; message: string }>;
   knownPaths: string[];
 }
 
-const SYSTEM = `You are RepoVerse Copilot, a senior staff engineer analysing a codebase.
-You answer questions about the repository ONLY using the provided context (retrieved code, risk data, dependency data).
+const SYSTEM = `You are RepoVerse Copilot, analysing a codebase.
+{{PERSONA}}
+You answer questions about the repository ONLY using the provided context (retrieved code, risk data, dependency data, detected issues).
 Rules:
 - Never invent file paths. Only reference paths that appear in the provided context.
 - Cite the specific files your answer relies on.
@@ -58,6 +61,14 @@ function buildUserPrompt(ctx: CopilotContext, question: string): string {
           .join("\n")
     );
   }
+  if (ctx.issues && ctx.issues.length) {
+    parts.push(
+      "\nDetected issues (static analysis):\n" +
+        ctx.issues
+          .map((i) => `- [${i.severity}] ${i.kind} in ${i.path}: ${i.message}`)
+          .join("\n")
+    );
+  }
   if (ctx.retrieved.length) {
     parts.push(
       "\nRetrieved code:\n" +
@@ -79,10 +90,12 @@ export function copilotConfigured(): boolean {
 
 export async function askCopilot(
   ctx: CopilotContext,
-  question: string
+  question: string,
+  agentId?: string
 ): Promise<ChatResponse> {
+  const persona = personaFor(agentId);
   const messages: ChatMessage[] = [
-    { role: "system", content: SYSTEM },
+    { role: "system", content: SYSTEM.replace("{{PERSONA}}", persona.brief) },
     { role: "user", content: buildUserPrompt(ctx, question) },
   ];
 

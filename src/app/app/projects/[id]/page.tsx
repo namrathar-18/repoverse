@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/user";
 import { prisma } from "@/lib/db";
 import Explorer from "@/components/Explorer";
+import ExportMenu from "@/components/ExportMenu";
 import type { RepoAnalysis } from "@/lib/types";
 
 export default async function ProjectDetail({
@@ -16,7 +17,12 @@ export default async function ProjectDetail({
   });
   if (!project) notFound();
 
+  // Normalize analyses saved before issues/health scoring existed.
   const analysis = project.analysis as unknown as RepoAnalysis;
+  analysis.issues = analysis.issues ?? [];
+  analysis.stats.healthScore = analysis.stats.healthScore ?? 0;
+  analysis.stats.issueCounts =
+    analysis.stats.issueCounts ?? { high: 0, medium: 0, low: 0 };
 
   return (
     <div className="flex h-full flex-col">
@@ -30,14 +36,17 @@ export default async function ProjectDetail({
             {project.owner}/{project.name}
           </span>
         </div>
-        <a
-          href={project.repoUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="text-xs text-accent hover:underline"
-        >
-          View on GitHub ↗
-        </a>
+        <div className="flex items-center gap-3">
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-accent hover:underline"
+          >
+            View on GitHub ↗
+          </a>
+          <ExportMenu analysis={analysis} />
+        </div>
       </div>
       <div className="min-h-0 flex-1">
         <Explorer initialAnalysis={analysis} showInput={false} />

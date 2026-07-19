@@ -36,6 +36,7 @@ export default function Explorer({
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<Set<string>>(new Set());
+  const [showIssues, setShowIssues] = useState(false);
 
   async function analyze(target: string) {
     const value = target.trim();
@@ -99,6 +100,31 @@ export default function Explorer({
               <span>{analysis.repo.fileCount} files</span>
               <span>{analysis.stats.totalLoc.toLocaleString()} LOC</span>
               <span>{analysis.edges.length} deps</span>
+              {analysis.stats.healthScore != null && (
+                <span
+                  className={`rounded-full px-2 py-0.5 font-semibold ${
+                    analysis.stats.healthScore >= 70
+                      ? "bg-emerald-500/15 text-emerald-300"
+                      : analysis.stats.healthScore >= 40
+                      ? "bg-amber-500/15 text-amber-300"
+                      : "bg-red-500/15 text-red-300"
+                  }`}
+                >
+                  Health {analysis.stats.healthScore}
+                </span>
+              )}
+              {(analysis.issues ?? []).length > 0 && (
+                <button
+                  onClick={() => setShowIssues((s) => !s)}
+                  className={`rounded-full border px-2 py-0.5 transition ${
+                    showIssues
+                      ? "border-accent text-accent"
+                      : "border-edge text-slate-400 hover:text-slate-200"
+                  }`}
+                >
+                  Issues ({analysis.issues.length})
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -155,6 +181,51 @@ export default function Explorer({
                   analysis={analysis}
                   onClose={() => setSelected(null)}
                 />
+              )}
+              {showIssues && (analysis.issues ?? []).length > 0 && (
+                <div className="glass absolute right-4 top-4 z-20 flex max-h-[70%] w-96 flex-col rounded-xl shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-edge px-4 py-2.5">
+                    <h3 className="text-sm font-semibold">
+                      Detected issues ({analysis.issues.length})
+                    </h3>
+                    <button
+                      onClick={() => setShowIssues(false)}
+                      className="rounded px-2 py-0.5 text-slate-400 hover:bg-white/10"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-2">
+                    {analysis.issues.map((issue, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setSelected(issue.path)}
+                        className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-white/5"
+                      >
+                        <span
+                          className={`mt-0.5 text-[10px] ${
+                            issue.severity === "high"
+                              ? "text-red-400"
+                              : issue.severity === "medium"
+                              ? "text-amber-400"
+                              : "text-slate-500"
+                          }`}
+                        >
+                          ●
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate font-mono text-[11px] text-slate-400">
+                            {issue.path}
+                            {issue.line ? `:${issue.line}` : ""}
+                          </span>
+                          <span className="block text-xs text-slate-200">
+                            {issue.message}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
               <div className="glass absolute bottom-4 left-4 z-10 rounded-lg px-3 py-2 text-[11px] text-slate-400">
                 <div className="flex items-center gap-4">

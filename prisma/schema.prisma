@@ -24,7 +24,10 @@ model User {
   id           String       @id @default(cuid())
   email        String       @unique
   name         String?
-  passwordHash String
+  passwordHash String?      // null for OAuth-only accounts (Google/GitHub)
+  image        String?
+  googleId     String?      @unique
+  githubId     String?      @unique
   plan         Plan         @default(FREE)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
@@ -46,6 +49,8 @@ model Project {
   totalLoc   Int
   avgRisk    Float
   edgeCount  Int      @default(0)
+  healthScore Float   @default(0)
+  issueCount Int      @default(0)
   languages  Json
   analysis   Json     // full RepoAnalysis snapshot
 

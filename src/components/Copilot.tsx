@@ -10,12 +10,42 @@ interface Turn {
   citations?: ChatResponse["citations"];
 }
 
-const SUGGESTIONS = [
-  "Where's the riskiest code to touch before a release, and why?",
-  "Give me a high-level tour of this codebase's architecture.",
-  "Which files change most often and what do they do?",
-  "What are the most heavily-depended-on files?",
+const AGENTS = [
+  { id: "general", name: "Copilot", icon: "🤖" },
+  { id: "architect", name: "Architect", icon: "🏛️" },
+  { id: "security", name: "Security", icon: "🛡️" },
+  { id: "performance", name: "Performance", icon: "⚡" },
+  { id: "refactoring", name: "Refactor", icon: "🧹" },
+  { id: "docs", name: "Docs", icon: "📚" },
 ];
+
+const SUGGESTIONS: Record<string, string[]> = {
+  general: [
+    "Where's the riskiest code to touch before a release, and why?",
+    "Give me a high-level tour of this codebase.",
+    "Which files change most often and what do they do?",
+  ],
+  architect: [
+    "Explain the architecture and main module boundaries.",
+    "Where is coupling highest, and how would you restructure it?",
+  ],
+  security: [
+    "Audit this repo for security issues and rank them by severity.",
+    "Are there any committed secrets or injection risks?",
+  ],
+  performance: [
+    "Where are the likely performance bottlenecks?",
+    "Which files are complexity hotspots worth optimizing?",
+  ],
+  refactoring: [
+    "Give me a prioritized refactoring plan for the worst code smells.",
+    "Which duplicated or oversized code should be cleaned up first?",
+  ],
+  docs: [
+    "Generate a README overview for this repository.",
+    "Document the main modules and how they fit together.",
+  ],
+};
 
 // Very small markdown-ish renderer for inline code + line breaks.
 function renderText(text: string) {
@@ -41,6 +71,7 @@ export default function Copilot({
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [agent, setAgent] = useState("general");
   const buildContext = useMemo(() => makeContextBuilder(analysis), [analysis]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -58,7 +89,11 @@ export default function Copilot({
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, context: buildContext(question) }),
+        body: JSON.stringify({
+          question,
+          context: buildContext(question),
+          agent,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "The copilot failed.");
@@ -78,17 +113,33 @@ export default function Copilot({
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-edge px-4 py-3">
-        <h2 className="text-sm font-semibold text-slate-100">Copilot</h2>
+        <h2 className="text-sm font-semibold text-slate-100">AI Agents</h2>
         <p className="text-xs text-slate-500">
           Grounded in {analysis.repo.name}&apos;s code · cites real files
         </p>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {AGENTS.map((a) => (
+            <button
+              key={a.id}
+              onClick={() => setAgent(a.id)}
+              title={a.name}
+              className={`rounded-full px-2 py-0.5 text-[11px] transition ${
+                agent === a.id
+                  ? "bg-accent text-black font-semibold"
+                  : "border border-edge bg-black/20 text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              {a.icon} {a.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {turns.length === 0 && (
           <div className="space-y-2">
             <p className="text-xs text-slate-500">Try asking:</p>
-            {SUGGESTIONS.map((s) => (
+            {(SUGGESTIONS[agent] ?? SUGGESTIONS.general).map((s) => (
               <button
                 key={s}
                 onClick={() => ask(s)}

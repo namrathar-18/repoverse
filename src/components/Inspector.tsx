@@ -81,6 +81,35 @@ export default function Inspector({
         </p>
       </div>
 
+      {(analysis.issues ?? []).some((i) => i.path === path) && (
+        <div className="mt-3">
+          <p className="text-[10px] uppercase tracking-wider text-slate-500">
+            Issues in this file
+          </p>
+          <ul className="mt-1 space-y-1">
+            {(analysis.issues ?? [])
+              .filter((i) => i.path === path)
+              .slice(0, 5)
+              .map((i, n) => (
+                <li key={n} className="flex items-start gap-1.5 text-xs">
+                  <span
+                    className={
+                      i.severity === "high"
+                        ? "text-red-400"
+                        : i.severity === "medium"
+                        ? "text-amber-400"
+                        : "text-slate-500"
+                    }
+                  >
+                    ●
+                  </span>
+                  <span className="text-slate-300">{i.message}</span>
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
+
       {(imports.length > 0 || dependents.length > 0) && (
         <div className="mt-3 space-y-2 text-xs">
           {imports.length > 0 && (

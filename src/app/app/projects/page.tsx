@@ -18,6 +18,8 @@ export default async function ProjectsPage() {
       totalLoc: true,
       edgeCount: true,
       avgRisk: true,
+      healthScore: true,
+      issueCount: true,
       createdAt: true,
     },
   });
@@ -77,6 +79,20 @@ export default async function ProjectsPage() {
                 <span>{p.fileCount} files</span>
                 <span>{p.totalLoc.toLocaleString()} LOC</span>
                 <span>{p.edgeCount} deps</span>
+                {p.healthScore > 0 && (
+                  <span
+                    className={
+                      p.healthScore >= 70
+                        ? "text-emerald-300"
+                        : p.healthScore >= 40
+                        ? "text-amber-300"
+                        : "text-red-300"
+                    }
+                  >
+                    health {Math.round(p.healthScore)}
+                  </span>
+                )}
+                {p.issueCount > 0 && <span>{p.issueCount} issues</span>}
               </div>
               <div className="mt-2 text-xs text-slate-500">
                 {new Date(p.createdAt).toLocaleString()}

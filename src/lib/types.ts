@@ -70,11 +70,24 @@ export interface RepoAnalysis {
   edges: DependencyEdge[];
   layout: CityLayout;
   chunks: CodeChunk[];
+  issues: Issue[];
   stats: {
     totalLoc: number;
     languages: Record<string, number>;
     analyzedAt: string;
+    healthScore: number; // 0–100, higher is healthier
+    issueCounts: { high: number; medium: number; low: number };
   };
+}
+
+export type IssueSeverity = "high" | "medium" | "low";
+
+export interface Issue {
+  kind: string; // e.g. "secret", "circular-dependency", "long-function"
+  severity: IssueSeverity;
+  path: string;
+  line?: number;
+  message: string;
 }
 
 export interface ChatCitation {

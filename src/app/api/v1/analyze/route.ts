@@ -11,6 +11,7 @@ import { analyzeRepo } from "@/lib/analysis/analyze";
 import { userForApiKey } from "@/lib/auth/apikey";
 import { checkAndRecord } from "@/lib/usage";
 import { planConfig } from "@/lib/plans";
+import { prisma } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -33,6 +34,21 @@ export async function POST(req: NextRequest) {
   const user = await userForApiKey(key);
   if (!user) {
     return NextResponse.json({ error: "Invalid API key." }, { status: 401 });
+  }
+
+  // Burst rate limit: max 10 analyses per rolling minute per account.
+  const recentCount = await prisma.usageEvent.count({
+    where: {
+      userId: user.id,
+      kind: "ANALYZE",
+      createdAt: { gte: new Date(Date.now() - 60_000) },
+    },
+  });
+  if (recentCount >= 10) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded: 10 analyses per minute." },
+      { status: 429, headers: { "Retry-After": "60" } }
+    );
   }
 
   const gate = await checkAndRecord(user.id, user.plan, "ANALYZE");
@@ -63,6 +79,7 @@ export async function POST(req: NextRequest) {
       stats: analysis.stats,
       files: analysis.files,
       edges: analysis.edges,
+      issues: analysis.issues,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Analysis failed.";

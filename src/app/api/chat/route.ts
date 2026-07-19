@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let payload: { question?: string; context?: CopilotContext };
+  let payload: { question?: string; context?: CopilotContext; agent?: string };
   try {
     payload = await req.json();
   } catch {
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await askCopilot(context, question);
+    const result = await askCopilot(context, question, payload.agent);
     return NextResponse.json(result);
   } catch (err) {
     const message =

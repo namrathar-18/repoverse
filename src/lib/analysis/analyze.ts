@@ -5,8 +5,10 @@ import type {
   CodeChunk,
   DependencyEdge,
   FileNode,
+  Issue,
   RepoAnalysis,
 } from "@/lib/types";
+import { computeHealthScore, detectIssues } from "./detectors";
 import { languageOf } from "./language";
 import { computeMetrics } from "./metrics";
 import { extractEdges } from "./deps";
@@ -79,6 +81,16 @@ export async function analyzeRepo(url: string): Promise<RepoAnalysis> {
     totalLoc += f.loc;
   }
 
+  const issues: Issue[] = detectIssues(raw, chunks, edges);
+  const issueCounts = {
+    high: issues.filter((i) => i.severity === "high").length,
+    medium: issues.filter((i) => i.severity === "medium").length,
+    low: issues.filter((i) => i.severity === "low").length,
+  };
+  const avgRisk =
+    files.reduce((s, f) => s + f.risk, 0) / Math.max(files.length, 1);
+  const healthScore = computeHealthScore(avgRisk, issueCounts);
+
   const summary = buildSummary(owner, name, files, languages, edges);
 
   return {
@@ -95,7 +107,14 @@ export async function analyzeRepo(url: string): Promise<RepoAnalysis> {
     edges,
     layout,
     chunks,
-    stats: { totalLoc, languages, analyzedAt: new Date().toISOString() },
+    issues,
+    stats: {
+      totalLoc,
+      languages,
+      analyzedAt: new Date().toISOString(),
+      healthScore,
+      issueCounts,
+    },
   };
 }
 

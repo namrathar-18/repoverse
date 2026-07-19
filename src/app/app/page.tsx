@@ -31,7 +31,8 @@ export default async function Dashboard() {
     prisma.project.aggregate({
       where: { userId: user.id },
       _count: { _all: true },
-      _sum: { fileCount: true, totalLoc: true },
+      _sum: { fileCount: true, totalLoc: true, issueCount: true },
+      _avg: { healthScore: true },
     }),
   ]);
 
@@ -48,10 +49,15 @@ export default async function Dashboard() {
     },
   ];
 
+  const avgHealth = Math.round(agg._avg.healthScore ?? 0);
   const stats = [
     { label: "Projects", value: agg._count._all },
     { label: "Files analyzed", value: (agg._sum.fileCount ?? 0).toLocaleString() },
     { label: "Lines of code", value: (agg._sum.totalLoc ?? 0).toLocaleString() },
+    {
+      label: "Avg health / issues",
+      value: `${avgHealth || "—"} · ${agg._sum.issueCount ?? 0}`,
+    },
   ];
 
   return (
@@ -73,7 +79,7 @@ export default async function Dashboard() {
         </Link>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-edge bg-panel/40 p-5">
             <div className="text-3xl font-bold">{s.value}</div>
