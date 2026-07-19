@@ -2,17 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* ── Design tokens ──────────────────────────────────────────────────────────
+   Semantic colours as CSS variables so the whole app flips between dark and
+   light by swapping these values. Components use the mapped Tailwind tokens
+   (bg-canvas, bg-surface, border-hair, text-body, text-muted, …). */
+:root,
+:root[data-theme="dark"] {
   color-scheme: dark;
+  --canvas: 6 9 16; /* page background */
+  --surface: 17 24 39; /* cards / panels */
+  --surface-2: 24 33 51; /* raised surface */
+  --hair: 31 41 55; /* borders */
+  --body: 226 232 240; /* primary text */
+  --muted: 148 163 184; /* secondary text */
+  --faint: 100 116 139; /* tertiary text */
+  --accent: 56 189 248; /* sky-400 */
+  --accent-strong: 14 165 233;
+  --violet: 167 139 250;
+  --risk: 239 68 68;
+  --glass: 17 24 39;
+  --glass-alpha: 0.72;
+  --grid-scene: #05070d;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: 247 249 252;
+  --surface: 255 255 255;
+  --surface-2: 241 245 249;
+  --hair: 226 232 240;
+  --body: 15 23 42;
+  --muted: 71 85 105;
+  --faint: 100 116 139;
+  --accent: 2 132 199; /* darker sky for contrast on white */
+  --accent-strong: 3 105 161;
+  --violet: 124 58 237;
+  --risk: 220 38 38;
+  --glass: 255 255 255;
+  --glass-alpha: 0.78;
+  --grid-scene: #eef2f7;
 }
 
 html,
 body {
   height: 100%;
   margin: 0;
-  background: #05070d;
-  color: #e5e7eb;
+  background: rgb(var(--canvas));
+  color: rgb(var(--body));
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 * {
@@ -24,23 +62,66 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1f2937;
+  background: rgb(var(--hair));
   border-radius: 8px;
 }
 
 .glass {
-  background: rgba(17, 24, 39, 0.72);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(56, 189, 248, 0.15);
+  background: rgb(var(--glass) / var(--glass-alpha));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(var(--accent) / 0.15);
 }
 
 .prose-chat p {
   margin: 0 0 0.5rem;
 }
 .prose-chat code {
-  background: rgba(56, 189, 248, 0.12);
-  color: #7dd3fc;
+  background: rgb(var(--accent) / 0.12);
+  color: rgb(var(--accent));
   padding: 0.05rem 0.3rem;
   border-radius: 4px;
   font-size: 0.85em;
+}
+.prose-chat strong {
+  color: rgb(var(--body));
+}
+
+/* Ambient hero glow used on marketing + auth. */
+.aurora {
+  background:
+    radial-gradient(600px 320px at 72% -10%, rgb(var(--accent) / 0.18), transparent),
+    radial-gradient(520px 320px at 12% 8%, rgb(var(--violet) / 0.14), transparent);
+}
+
+/* Subtle grid texture. */
+.grid-bg {
+  background-image:
+    linear-gradient(rgb(var(--hair) / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--hair) / 0.35) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise {
+  animation: rise 0.5s ease both;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--surface-2)) 25%,
+    rgb(var(--hair)) 37%,
+    rgb(var(--surface-2)) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 8px;
 }

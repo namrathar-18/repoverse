@@ -101,7 +101,7 @@ export default function ExportMenu({ analysis }: { analysis: RepoAnalysis }) {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="rounded-lg border border-edge px-3 py-1.5 text-xs text-slate-300 transition hover:bg-white/5"
+        className="rounded-lg border border-edge px-3 py-1.5 text-xs text-body transition hover:bg-surface-2"
       >
         Export ▾
       </button>
@@ -114,7 +114,7 @@ export default function ExportMenu({ analysis }: { analysis: RepoAnalysis }) {
                 item.run();
                 setOpen(false);
               }}
-              className="block w-full rounded px-3 py-2 text-left text-xs text-slate-200 hover:bg-white/5"
+              className="block w-full rounded px-3 py-2 text-left text-xs text-body hover:bg-surface-2"
             >
               {item.label}
             </button>

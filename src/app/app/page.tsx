@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/user";
 import { prisma } from "@/lib/db";
@@ -67,7 +68,7 @@ export default async function Dashboard() {
           <h1 className="text-2xl font-bold">
             Welcome{user.name ? `, ${user.name.split(" ")[0]}` : ""}
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted">
             Here&apos;s what&apos;s happening in your workspace.
           </p>
         </div>
@@ -83,7 +84,7 @@ export default async function Dashboard() {
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-edge bg-panel/40 p-5">
             <div className="text-3xl font-bold">{s.value}</div>
-            <div className="mt-1 text-sm text-slate-400">{s.label}</div>
+            <div className="mt-1 text-sm text-muted">{s.label}</div>
           </div>
         ))}
       </div>
@@ -92,13 +93,13 @@ export default async function Dashboard() {
         {meters.map((m) => (
           <div key={m.label} className="rounded-xl border border-edge bg-panel/40 p-5">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-300">{m.label}</span>
-              <span className="text-slate-400">
+              <span className="text-body">{m.label}</span>
+              <span className="text-muted">
                 {m.used}
                 {m.limit === -1 ? " / ∞" : ` / ${m.limit}`}
               </span>
             </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-black/40">
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-2">
               <div
                 className="h-full rounded-full bg-accent"
                 style={{ width: `${pct(m.used, m.limit)}%` }}
@@ -116,7 +117,7 @@ export default async function Dashboard() {
           </Link>
         </div>
         {projects.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-edge p-10 text-center text-slate-400">
+          <div className="rounded-xl border border-dashed border-edge p-10 text-center text-muted">
             No projects yet.{" "}
             <Link href="/app/explorer" className="text-accent hover:underline">
               Analyze your first repo →
@@ -128,13 +129,13 @@ export default async function Dashboard() {
               <Link
                 key={p.id}
                 href={`/app/projects/${p.id}`}
-                className="flex items-center justify-between px-5 py-3 hover:bg-white/5"
+                className="flex items-center justify-between px-5 py-3 hover:bg-surface-2"
               >
                 <div>
                   <div className="font-medium">
                     {p.owner}/{p.name}
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-faint">
                     {p.fileCount} files · {new Date(p.createdAt).toLocaleDateString()}
                   </div>
                 </div>

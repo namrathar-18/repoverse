@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/user";
 import { prisma } from "@/lib/db";
@@ -29,7 +30,7 @@ export default async function ProjectsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Projects</h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted">
             Every repository you&apos;ve analyzed, saved to your workspace.
           </p>
         </div>
@@ -42,7 +43,7 @@ export default async function ProjectsPage() {
       </div>
 
       {projects.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-edge p-12 text-center text-slate-400">
+        <div className="mt-8 rounded-xl border border-dashed border-edge p-12 text-center text-muted">
           You haven&apos;t analyzed any repositories yet.
           <div className="mt-3">
             <Link
@@ -75,7 +76,7 @@ export default async function ProjectsPage() {
                   {(p.avgRisk * 100).toFixed(0)}% risk
                 </span>
               </div>
-              <div className="mt-3 flex gap-4 text-xs text-slate-400">
+              <div className="mt-3 flex gap-4 text-xs text-muted">
                 <span>{p.fileCount} files</span>
                 <span>{p.totalLoc.toLocaleString()} LOC</span>
                 <span>{p.edgeCount} deps</span>
@@ -94,7 +95,7 @@ export default async function ProjectsPage() {
                 )}
                 {p.issueCount > 0 && <span>{p.issueCount} issues</span>}
               </div>
-              <div className="mt-2 text-xs text-slate-500">
+              <div className="mt-2 text-xs text-faint">
                 {new Date(p.createdAt).toLocaleString()}
               </div>
             </Link>

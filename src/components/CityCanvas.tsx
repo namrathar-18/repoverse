@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useEffect } from "react";
+import { useMemo, useRef, useEffect, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Line } from "@react-three/drei";
 import * as THREE from "three";
@@ -147,12 +147,14 @@ function Scene({
   highlight,
   selected,
   onSelect,
+  theme,
 }: {
   layout: CityLayout;
   edges: DependencyEdge[];
   highlight: Set<string>;
   selected: string | null;
   onSelect: (path: string) => void;
+  theme: "light" | "dark";
 }) {
   const { camera } = useThree();
   useEffect(() => {
@@ -161,21 +163,24 @@ function Scene({
   }, [camera]);
 
   const half = layout.bounds.w / 2;
+  const t = theme === "light"
+    ? { bg: "#eef2f7", ground: "#dbe3ec", grid1: "#c2ccd8", grid2: "#d5dce4", ambient: 0.85 }
+    : { bg: "#05070d", ground: "#0a0f1a", grid1: "#12202f", grid2: "#0d1826", ambient: 0.6 };
 
   return (
     <>
-      <color attach="background" args={["#05070d"]} />
-      <fog attach="fog" args={["#05070d", 90, 260]} />
-      <ambientLight intensity={0.6} />
+      <color attach="background" args={[t.bg]} />
+      <fog attach="fog" args={[t.bg, 90, 260]} />
+      <ambientLight intensity={t.ambient} />
       <directionalLight position={[60, 90, 40]} intensity={1.1} castShadow />
       <directionalLight position={[-40, 30, -50]} intensity={0.3} color="#38bdf8" />
 
       {/* ground */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow onClick={() => onSelect("")}>
         <planeGeometry args={[layout.bounds.w + 30, layout.bounds.d + 30]} />
-        <meshStandardMaterial color="#0a0f1a" roughness={1} />
+        <meshStandardMaterial color={t.ground} roughness={1} />
       </mesh>
-      <gridHelper args={[layout.bounds.w + 30, 30, "#12202f", "#0d1826"]} position={[0, 0, 0]} />
+      <gridHelper args={[layout.bounds.w + 30, 30, t.grid1, t.grid2]} position={[0, 0, 0]} />
 
       <Buildings layout={layout} highlight={highlight} selected={selected} onSelect={onSelect} />
       <DependencyArcs selected={selected} layout={layout} edges={edges} />
@@ -201,9 +206,24 @@ export default function CityCanvas(props: {
   selected: string | null;
   onSelect: (path: string) => void;
 }) {
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  useEffect(() => {
+    const read = () =>
+      setTheme(
+        (document.documentElement.dataset.theme as "light" | "dark") || "dark"
+      );
+    read();
+    const obs = new MutationObserver(read);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => obs.disconnect();
+  }, []);
+
   return (
     <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 50, near: 0.1, far: 500 }}>
-      <Scene {...props} />
+      <Scene {...props} theme={theme} />
     </Canvas>
   );
 }

@@ -4,11 +4,11 @@ import type { RepoAnalysis } from "@/lib/types";
 
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="flex flex-col rounded-md bg-black/30 px-3 py-2">
-      <span className="text-[10px] uppercase tracking-wider text-slate-500">
+    <div className="flex flex-col rounded-md bg-surface-2 px-3 py-2">
+      <span className="text-[10px] uppercase tracking-wider text-faint">
         {label}
       </span>
-      <span className="text-sm font-semibold text-slate-100">{value}</span>
+      <span className="text-sm font-semibold text-body">{value}</span>
     </div>
   );
 }
@@ -39,13 +39,13 @@ export default function Inspector({
           <p className="text-[10px] uppercase tracking-wider text-accent">
             {file.language}
           </p>
-          <h3 className="break-all font-mono text-sm text-slate-100">
+          <h3 className="break-all font-mono text-sm text-body">
             {file.path}
           </h3>
         </div>
         <button
           onClick={onClose}
-          className="rounded px-2 py-1 text-slate-400 hover:bg-white/10"
+          className="rounded px-2 py-1 text-muted hover:bg-white/10"
         >
           ✕
         </button>
@@ -60,14 +60,14 @@ export default function Inspector({
 
       <div className="mt-3">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] uppercase tracking-wider text-slate-500">
+          <span className="text-[10px] uppercase tracking-wider text-faint">
             Risk
           </span>
-          <span className="text-xs font-semibold text-slate-200">
+          <span className="text-xs font-semibold text-body">
             {(file.risk * 100).toFixed(0)}%
           </span>
         </div>
-        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-black/40">
+        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-surface-2">
           <div
             className="h-full rounded-full"
             style={{
@@ -76,14 +76,14 @@ export default function Inspector({
             }}
           />
         </div>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-muted">
           {file.riskReasons.join(" · ")}
         </p>
       </div>
 
       {(analysis.issues ?? []).some((i) => i.path === path) && (
         <div className="mt-3">
-          <p className="text-[10px] uppercase tracking-wider text-slate-500">
+          <p className="text-[10px] uppercase tracking-wider text-faint">
             Issues in this file
           </p>
           <ul className="mt-1 space-y-1">
@@ -98,12 +98,12 @@ export default function Inspector({
                         ? "text-red-400"
                         : i.severity === "medium"
                         ? "text-amber-400"
-                        : "text-slate-500"
+                        : "text-faint"
                     }
                   >
                     ●
                   </span>
-                  <span className="text-slate-300">{i.message}</span>
+                  <span className="text-body">{i.message}</span>
                 </li>
               ))}
           </ul>
@@ -114,8 +114,8 @@ export default function Inspector({
         <div className="mt-3 space-y-2 text-xs">
           {imports.length > 0 && (
             <div>
-              <p className="text-slate-500">Imports ({imports.length})</p>
-              <p className="break-all font-mono text-slate-300">
+              <p className="text-faint">Imports ({imports.length})</p>
+              <p className="break-all font-mono text-body">
                 {imports.slice(0, 6).join(", ")}
                 {imports.length > 6 ? " …" : ""}
               </p>
@@ -123,8 +123,8 @@ export default function Inspector({
           )}
           {dependents.length > 0 && (
             <div>
-              <p className="text-slate-500">Used by ({dependents.length})</p>
-              <p className="break-all font-mono text-slate-300">
+              <p className="text-faint">Used by ({dependents.length})</p>
+              <p className="break-all font-mono text-body">
                 {dependents.slice(0, 6).join(", ")}
                 {dependents.length > 6 ? " …" : ""}
               </p>

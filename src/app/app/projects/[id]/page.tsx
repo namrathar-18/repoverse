@@ -1,8 +1,9 @@
+export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/user";
 import { prisma } from "@/lib/db";
-import Explorer from "@/components/Explorer";
+import ProjectView from "@/components/ProjectView";
 import ExportMenu from "@/components/ExportMenu";
 import type { RepoAnalysis } from "@/lib/types";
 
@@ -28,10 +29,10 @@ export default async function ProjectDetail({
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-edge px-5 py-2.5">
         <div className="flex items-center gap-2 text-sm">
-          <Link href="/app/projects" className="text-slate-400 hover:text-white">
+          <Link href="/app/projects" className="text-muted hover:text-body">
             Projects
           </Link>
-          <span className="text-slate-600">/</span>
+          <span className="text-faint">/</span>
           <span className="font-medium">
             {project.owner}/{project.name}
           </span>
@@ -49,7 +50,7 @@ export default async function ProjectDetail({
         </div>
       </div>
       <div className="min-h-0 flex-1">
-        <Explorer initialAnalysis={analysis} showInput={false} />
+        <ProjectView analysis={analysis} />
       </div>
     </div>
   );

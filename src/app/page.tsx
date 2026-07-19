@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { PLAN_LIST } from "@/lib/plans";
+import { Logo, LogoMark } from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const FEATURES = [
   {
@@ -48,20 +50,19 @@ function priceLabel(p: (typeof PLAN_LIST)[number]) {
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-ink text-slate-100">
+    <div className="min-h-screen bg-canvas text-body">
       {/* nav */}
-      <header className="sticky top-0 z-30 border-b border-edge/60 bg-ink/80 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-hair/60 bg-canvas/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            <span className="text-lg">🏙️</span> RepoVerse
-          </Link>
-          <nav className="hidden items-center gap-6 text-sm text-slate-400 md:flex">
-            <a href="#features" className="hover:text-white">Features</a>
-            <a href="#how" className="hover:text-white">How it works</a>
-            <Link href="/pricing" className="hover:text-white">Pricing</Link>
+          <Logo />
+          <nav className="hidden items-center gap-6 text-sm text-muted md:flex">
+            <a href="#features" className="hover:text-body">Features</a>
+            <a href="#how" className="hover:text-body">How it works</a>
+            <Link href="/pricing" className="hover:text-body">Pricing</Link>
           </nav>
           <div className="flex items-center gap-3 text-sm">
-            <Link href="/login" className="text-slate-300 hover:text-white">Sign in</Link>
+            <ThemeToggle />
+            <Link href="/login" className="text-body hover:text-accent">Sign in</Link>
             <Link
               href="/signup"
               className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-black hover:brightness-110"
@@ -74,15 +75,13 @@ export default function Landing() {
 
       {/* hero */}
       <section className="relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            background:
-              "radial-gradient(600px 300px at 70% -10%, rgba(56,189,248,0.18), transparent), radial-gradient(500px 300px at 10% 10%, rgba(167,139,250,0.14), transparent)",
-          }}
-        />
+        <div className="aurora pointer-events-none absolute inset-0" />
+        <div className="grid-bg pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-6 py-24 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-edge bg-black/30 px-3 py-1 text-xs text-slate-300">
+          <div className="mb-6 flex justify-center text-accent">
+            <LogoMark size={56} />
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-edge bg-surface-2 px-3 py-1 text-xs text-body">
             <span className="h-2 w-2 rounded-full bg-emerald-400" /> Understand any codebase in minutes
           </span>
           <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">
@@ -91,7 +90,7 @@ export default function Landing() {
               living 3D city
             </span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-slate-400">
+          <p className="mx-auto mt-5 max-w-xl text-lg text-muted">
             RepoVerse turns any repository into an explorable city and pairs it
             with an AI copilot that has actually read the code — so onboarding,
             reviews, and risk assessment take minutes, not weeks.
@@ -105,12 +104,12 @@ export default function Landing() {
             </Link>
             <Link
               href="/login"
-              className="rounded-lg border border-edge px-5 py-2.5 font-semibold text-slate-200 hover:bg-white/5"
+              className="rounded-lg border border-edge px-5 py-2.5 font-semibold text-body hover:bg-surface-2"
             >
               Live demo
             </Link>
           </div>
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="mt-4 text-xs text-faint">
             No credit card required · 10 free analyses / month
           </p>
         </div>
@@ -121,7 +120,7 @@ export default function Landing() {
         <h2 className="text-center text-3xl font-bold tracking-tight">
           One platform, the whole picture
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-slate-400">
+        <p className="mx-auto mt-3 max-w-2xl text-center text-muted">
           From a bird's-eye 3D view down to the riskiest single function,
           RepoVerse gives every engineer instant context.
         </p>
@@ -133,7 +132,7 @@ export default function Landing() {
             >
               <div className="text-2xl">{f.icon}</div>
               <h3 className="mt-3 font-semibold">{f.title}</h3>
-              <p className="mt-2 text-sm text-slate-400">{f.body}</p>
+              <p className="mt-2 text-sm text-muted">{f.body}</p>
             </div>
           ))}
         </div>
@@ -147,12 +146,12 @@ export default function Landing() {
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {STEPS.map(([title, body], i) => (
-              <div key={title} className="relative rounded-2xl border border-edge bg-black/30 p-6">
+              <div key={title} className="relative rounded-2xl border border-edge bg-surface-2 p-6">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-bold text-black">
                   {i + 1}
                 </div>
                 <h3 className="mt-4 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm text-slate-400">{body}</p>
+                <p className="mt-2 text-sm text-muted">{body}</p>
               </div>
             ))}
           </div>
@@ -183,11 +182,11 @@ export default function Landing() {
               <div className="mt-2 text-3xl font-bold">
                 {priceLabel(p)}
                 {typeof p.priceMonthly === "number" && p.priceMonthly > 0 && (
-                  <span className="text-sm font-normal text-slate-400">/mo</span>
+                  <span className="text-sm font-normal text-muted">/mo</span>
                 )}
               </div>
-              <p className="mt-2 text-sm text-slate-400">{p.tagline}</p>
-              <ul className="mt-4 space-y-2 text-sm text-slate-300">
+              <p className="mt-2 text-sm text-muted">{p.tagline}</p>
+              <ul className="mt-4 space-y-2 text-sm text-body">
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-2">
                     <span className="text-accent">✓</span> {f}
@@ -199,7 +198,7 @@ export default function Landing() {
                 className={`mt-6 block rounded-lg px-4 py-2 text-center text-sm font-semibold ${
                   p.highlight
                     ? "bg-accent text-black hover:brightness-110"
-                    : "border border-edge text-slate-200 hover:bg-white/5"
+                    : "border border-edge text-body hover:bg-surface-2"
                 }`}
               >
                 {p.cta}
@@ -215,7 +214,7 @@ export default function Landing() {
           <h2 className="text-3xl font-bold tracking-tight">
             Stop reading code file by file
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-slate-400">
+          <p className="mx-auto mt-3 max-w-xl text-muted">
             Give your team a shared map of every codebase they touch.
           </p>
           <Link
@@ -228,14 +227,14 @@ export default function Landing() {
       </section>
 
       <footer className="border-t border-edge/60">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-slate-500 md:flex-row">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-faint md:flex-row">
           <span>© {new Date().getFullYear()} RepoVerse</span>
           <div className="flex gap-6">
-            <Link href="/pricing" className="hover:text-slate-300">Pricing</Link>
-            <Link href="/login" className="hover:text-slate-300">Sign in</Link>
+            <Link href="/pricing" className="hover:text-body">Pricing</Link>
+            <Link href="/login" className="hover:text-body">Sign in</Link>
             <a
               href="https://github.com/namrathar-18"
-              className="hover:text-slate-300"
+              className="hover:text-body"
             >
               Built by Namratha R
             </a>

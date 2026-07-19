@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { RepoAnalysis } from "@/lib/types";
 import Copilot from "@/components/Copilot";
 import Inspector from "@/components/Inspector";
@@ -10,7 +11,7 @@ import ProgressOverlay from "@/components/ProgressOverlay";
 const CityCanvas = dynamic(() => import("@/components/CityCanvas"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center text-slate-600">
+    <div className="flex h-full items-center justify-center text-faint">
       Loading city…
     </div>
   ),
@@ -37,6 +38,7 @@ export default function Explorer({
   const [selected, setSelected] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<Set<string>>(new Set());
   const [showIssues, setShowIssues] = useState(false);
+  const router = useRouter();
 
   async function analyze(target: string) {
     const value = target.trim();
@@ -56,6 +58,8 @@ export default function Explorer({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Analysis failed.");
       setAnalysis(data.analysis as RepoAnalysis);
+      // Invalidate cached dashboard/projects so new analysis shows immediately.
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Analysis failed.");
     } finally {
@@ -85,7 +89,7 @@ export default function Explorer({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://github.com/owner/repo"
-              className="w-full max-w-lg rounded-lg border border-edge bg-black/40 px-3 py-1.5 text-sm outline-none focus:border-accent"
+              className="w-full max-w-lg rounded-lg border border-edge bg-surface-2 px-3 py-1.5 text-sm outline-none focus:border-accent"
             />
             <button
               type="submit"
@@ -96,7 +100,7 @@ export default function Explorer({
             </button>
           </form>
           {analysis && (
-            <div className="hidden items-center gap-3 text-xs text-slate-400 md:flex">
+            <div className="hidden items-center gap-3 text-xs text-muted md:flex">
               <span>{analysis.repo.fileCount} files</span>
               <span>{analysis.stats.totalLoc.toLocaleString()} LOC</span>
               <span>{analysis.edges.length} deps</span>
@@ -119,7 +123,7 @@ export default function Explorer({
                   className={`rounded-full border px-2 py-0.5 transition ${
                     showIssues
                       ? "border-accent text-accent"
-                      : "border-edge text-slate-400 hover:text-slate-200"
+                      : "border-edge text-muted hover:text-body"
                   }`}
                 >
                   Issues ({analysis.issues.length})
@@ -139,7 +143,7 @@ export default function Explorer({
               <h1 className="max-w-2xl text-2xl font-bold tracking-tight md:text-3xl">
                 Turn a repository into a 3D city
               </h1>
-              <p className="mt-3 max-w-xl text-sm text-slate-400">
+              <p className="mt-3 max-w-xl text-sm text-muted">
                 Paste any public GitHub repo. Buildings are files — height is
                 complexity, heat is churn, red is risk. Then ask the copilot.
               </p>
@@ -149,7 +153,7 @@ export default function Explorer({
                 </p>
               )}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-                <span className="text-xs text-slate-500">Try:</span>
+                <span className="text-xs text-faint">Try:</span>
                 {SHOWCASE.map((s) => (
                   <button
                     key={s.url}
@@ -157,7 +161,7 @@ export default function Explorer({
                       setUrl(s.url);
                       analyze(s.url);
                     }}
-                    className="rounded-full border border-edge bg-black/30 px-3 py-1 text-xs text-slate-300 hover:border-accent/50 hover:text-white"
+                    className="rounded-full border border-edge bg-surface-2 px-3 py-1 text-xs text-body hover:border-accent/50 hover:text-body"
                   >
                     {s.label}
                   </button>
@@ -190,7 +194,7 @@ export default function Explorer({
                     </h3>
                     <button
                       onClick={() => setShowIssues(false)}
-                      className="rounded px-2 py-0.5 text-slate-400 hover:bg-white/10"
+                      className="rounded px-2 py-0.5 text-muted hover:bg-white/10"
                     >
                       ✕
                     </button>
@@ -200,7 +204,7 @@ export default function Explorer({
                       <button
                         key={i}
                         onClick={() => setSelected(issue.path)}
-                        className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-white/5"
+                        className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-surface-2"
                       >
                         <span
                           className={`mt-0.5 text-[10px] ${
@@ -208,17 +212,17 @@ export default function Explorer({
                               ? "text-red-400"
                               : issue.severity === "medium"
                               ? "text-amber-400"
-                              : "text-slate-500"
+                              : "text-faint"
                           }`}
                         >
                           ●
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate font-mono text-[11px] text-slate-400">
+                          <span className="block truncate font-mono text-[11px] text-muted">
                             {issue.path}
                             {issue.line ? `:${issue.line}` : ""}
                           </span>
-                          <span className="block text-xs text-slate-200">
+                          <span className="block text-xs text-body">
                             {issue.message}
                           </span>
                         </span>
@@ -227,14 +231,14 @@ export default function Explorer({
                   </div>
                 </div>
               )}
-              <div className="glass absolute bottom-4 left-4 z-10 rounded-lg px-3 py-2 text-[11px] text-slate-400">
+              <div className="glass absolute bottom-4 left-4 z-10 rounded-lg px-3 py-2 text-[11px] text-muted">
                 <div className="flex items-center gap-4">
                   <span>▮ height = complexity</span>
                   <span className="text-amber-400">▮ heat = churn</span>
                   <span className="text-red-400">▮ red = risk</span>
                 </div>
                 {topLanguages.length > 0 && (
-                  <div className="mt-1 text-slate-500">
+                  <div className="mt-1 text-faint">
                     {topLanguages.map(([l, n]) => `${l} ${n}`).join(" · ")}
                     {analysis.repo.truncated && " · (sampled)"}
                   </div>

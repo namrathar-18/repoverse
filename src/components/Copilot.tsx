@@ -113,8 +113,8 @@ export default function Copilot({
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-edge px-4 py-3">
-        <h2 className="text-sm font-semibold text-slate-100">AI Agents</h2>
-        <p className="text-xs text-slate-500">
+        <h2 className="text-sm font-semibold text-body">AI Agents</h2>
+        <p className="text-xs text-faint">
           Grounded in {analysis.repo.name}&apos;s code · cites real files
         </p>
         <div className="mt-2 flex flex-wrap gap-1">
@@ -126,7 +126,7 @@ export default function Copilot({
               className={`rounded-full px-2 py-0.5 text-[11px] transition ${
                 agent === a.id
                   ? "bg-accent text-black font-semibold"
-                  : "border border-edge bg-black/20 text-slate-400 hover:text-slate-200"
+                  : "border border-edge bg-surface-2 text-muted hover:text-body"
               }`}
             >
               {a.icon} {a.name}
@@ -138,12 +138,12 @@ export default function Copilot({
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {turns.length === 0 && (
           <div className="space-y-2">
-            <p className="text-xs text-slate-500">Try asking:</p>
+            <p className="text-xs text-faint">Try asking:</p>
             {(SUGGESTIONS[agent] ?? SUGGESTIONS.general).map((s) => (
               <button
                 key={s}
                 onClick={() => ask(s)}
-                className="block w-full rounded-lg border border-edge bg-black/20 px-3 py-2 text-left text-xs text-slate-300 transition hover:border-accent/50 hover:text-white"
+                className="block w-full rounded-lg border border-edge bg-surface-2 px-3 py-2 text-left text-xs text-body transition hover:border-accent/50 hover:text-body"
               >
                 {s}
               </button>
@@ -156,8 +156,8 @@ export default function Copilot({
             key={i}
             className={
               turn.role === "user"
-                ? "ml-6 rounded-lg bg-accent/10 px-3 py-2 text-sm text-slate-100"
-                : "mr-2 rounded-lg bg-black/30 px-3 py-2 text-sm text-slate-200"
+                ? "ml-6 rounded-lg bg-accent/10 px-3 py-2 text-sm text-body"
+                : "mr-2 rounded-lg bg-surface-2 px-3 py-2 text-sm text-body"
             }
           >
             <div
@@ -182,7 +182,7 @@ export default function Copilot({
         ))}
 
         {loading && (
-          <div className="mr-2 rounded-lg bg-black/30 px-3 py-2 text-sm text-slate-400">
+          <div className="mr-2 rounded-lg bg-surface-2 px-3 py-2 text-sm text-muted">
             <span className="inline-flex gap-1">
               Reading the code
               <span className="animate-pulse">…</span>
@@ -208,7 +208,7 @@ export default function Copilot({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about this codebase…"
-            className="flex-1 rounded-lg border border-edge bg-black/40 px-3 py-2 text-sm text-slate-100 outline-none focus:border-accent"
+            className="flex-1 rounded-lg border border-edge bg-surface-2 px-3 py-2 text-sm text-body outline-none focus:border-accent"
           />
           <button
             type="submit"

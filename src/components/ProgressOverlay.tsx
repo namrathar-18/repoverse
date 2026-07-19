@@ -28,14 +28,14 @@ export default function ProgressOverlay({ repo }: { repo: string }) {
       <div className="glass w-96 rounded-2xl p-6 text-center">
         <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-edge border-t-accent" />
         <p className="font-mono text-sm text-accent">{repo}</p>
-        <p className="mt-2 text-sm text-slate-200">{STAGES[stage]}</p>
-        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-black/40">
+        <p className="mt-2 text-sm text-body">{STAGES[stage]}</p>
+        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
           <div
             className="h-full rounded-full bg-accent transition-all duration-700"
             style={{ width: `${pct}%` }}
           />
         </div>
-        <p className="mt-3 text-[11px] text-slate-500">
+        <p className="mt-3 text-[11px] text-faint">
           Large repositories may take up to a minute.
         </p>
       </div>

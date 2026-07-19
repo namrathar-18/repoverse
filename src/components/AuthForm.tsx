@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { LogoMark } from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const OAUTH_ERRORS: Record<string, string> = {
   google_unconfigured: "Google sign-in isn't configured yet.",
@@ -80,27 +82,27 @@ export default function AuthForm({
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink px-4">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(700px 400px at 50% -10%, rgba(56,189,248,0.12), transparent)",
-        }}
-      />
-      <div className="relative w-full max-w-sm">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-canvas px-4">
+      <div className="aurora pointer-events-none absolute inset-0" />
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
+      <div className="relative w-full max-w-sm animate-rise">
         <Link
           href="/"
           className="mb-8 flex items-center justify-center gap-2 text-lg font-semibold"
         >
-          <span>🏙️</span> RepoVerse
+          <span className="text-accent">
+            <LogoMark size={26} />
+          </span>{" "}
+          RepoVerse
         </Link>
 
         <div className="rounded-2xl border border-edge bg-panel/60 p-7 shadow-2xl">
           <h1 className="text-xl font-bold tracking-tight">
             {isSignup ? "Create your account" : "Welcome back"}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-muted">
             {isSignup
               ? "Start exploring codebases in 3D — free."
               : "Sign in to your RepoVerse workspace."}
@@ -121,14 +123,14 @@ export default function AuthForm({
                 {githubEnabled && (
                   <a
                     href="/api/auth/github"
-                    className="flex w-full items-center justify-center gap-3 rounded-lg border border-edge bg-black/60 px-4 py-2.5 text-sm font-semibold text-slate-100 transition hover:bg-black/40"
+                    className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#24292f] bg-[#24292f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1c2024]"
                   >
                     <GithubIcon />
                     Continue with GitHub
                   </a>
                 )}
               </div>
-              <div className="my-5 flex items-center gap-3 text-xs text-slate-500">
+              <div className="my-5 flex items-center gap-3 text-xs text-faint">
                 <span className="h-px flex-1 bg-edge" />
                 or {isSignup ? "sign up" : "sign in"} with email
                 <span className="h-px flex-1 bg-edge" />
@@ -142,7 +144,7 @@ export default function AuthForm({
           >
             {isSignup && (
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-400">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Name
                 </label>
                 <input
@@ -150,12 +152,12 @@ export default function AuthForm({
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ada Lovelace"
                   autoComplete="name"
-                  className="w-full rounded-lg border border-edge bg-black/40 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/40"
+                  className="w-full rounded-lg border border-edge bg-surface-2 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/40"
                 />
               </div>
             )}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-400">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Email
               </label>
               <input
@@ -165,11 +167,11 @@ export default function AuthForm({
                 required
                 placeholder="you@company.com"
                 autoComplete="email"
-                className="w-full rounded-lg border border-edge bg-black/40 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/40"
+                className="w-full rounded-lg border border-edge bg-surface-2 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/40"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-400">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Password
               </label>
               <input
@@ -180,7 +182,7 @@ export default function AuthForm({
                 minLength={8}
                 placeholder={isSignup ? "At least 8 characters" : "••••••••"}
                 autoComplete={isSignup ? "new-password" : "current-password"}
-                className="w-full rounded-lg border border-edge bg-black/40 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/40"
+                className="w-full rounded-lg border border-edge bg-surface-2 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-1 focus:ring-accent/40"
               />
             </div>
             {error && (
@@ -201,7 +203,7 @@ export default function AuthForm({
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-slate-400">
+          <p className="mt-5 text-center text-sm text-muted">
             {isSignup ? (
               <>
                 Already have an account?{" "}
