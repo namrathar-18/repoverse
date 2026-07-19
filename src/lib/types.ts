@@ -71,6 +71,7 @@ export interface RepoAnalysis {
   layout: CityLayout;
   chunks: CodeChunk[];
   issues: Issue[];
+  technologies: string[];
   stats: {
     totalLoc: number;
     languages: Record<string, number>;

@@ -6,11 +6,19 @@
 import zlib from "node:zlib";
 import { Readable } from "node:stream";
 import { extract } from "tar-stream";
-import { isSourceFile } from "./language";
+import { detectLanguage, isCodeFile, inIgnoredDir } from "./language";
+import { MANIFEST_FILES } from "./technologies";
 
 export interface RawFile {
   path: string;
   content: string;
+}
+
+export interface RepoContent {
+  files: RawFile[];
+  truncated: boolean;
+  languageCounts: Record<string, number>;
+  manifests: Record<string, string>;
 }
 
 export interface RepoMeta {
@@ -63,9 +71,7 @@ export async function getRepoMeta(
   return { owner, name, defaultBranch: data.default_branch };
 }
 
-export async function fetchRepoFiles(
-  meta: RepoMeta
-): Promise<{ files: RawFile[]; truncated: boolean }> {
+export async function fetchRepoFiles(meta: RepoMeta): Promise<RepoContent> {
   const url = `https://api.github.com/repos/${meta.owner}/${meta.name}/tarball/${meta.defaultBranch}`;
   const res = await fetch(url, { headers: ghHeaders() });
   if (!res.ok || !res.body) {
@@ -77,6 +83,8 @@ export async function fetchRepoFiles(
   const tar = extract();
 
   const files: RawFile[] = [];
+  const languageCounts: Record<string, number> = {};
+  const manifests: Record<string, string> = {};
   let truncated = false;
   let totalBytes = 0;
 
@@ -85,17 +93,28 @@ export async function fetchRepoFiles(
       // Tarball paths are prefixed with "<owner>-<repo>-<sha>/". Strip it.
       const rel = header.name.split("/").slice(1).join("/");
 
-      if (
-        header.type !== "file" ||
-        !rel ||
-        !isSourceFile(rel) ||
-        files.length >= MAX_FILES ||
-        totalBytes >= MAX_TOTAL_BYTES
-      ) {
-        if (files.length >= MAX_FILES) truncated = true;
+      const skipEntry = () => {
         stream.resume();
         stream.on("end", next);
-        return;
+      };
+
+      if (header.type !== "file" || !rel || inIgnoredDir(rel)) {
+        return skipEntry();
+      }
+
+      // Tally EVERY recognised file for the language distribution.
+      const lang = detectLanguage(rel);
+      if (lang) languageCounts[lang] = (languageCounts[lang] ?? 0) + 1;
+      if (rel.startsWith(".github/workflows/")) manifests[".github/workflows"] = "1";
+
+      const base = (rel.split("/").pop() ?? "").toLowerCase();
+      const isManifest = MANIFEST_FILES.has(base) && Object.keys(manifests).length < 40;
+      const wantCode =
+        isCodeFile(rel) && files.length < MAX_FILES && totalBytes < MAX_TOTAL_BYTES;
+
+      if (!wantCode && !isManifest) {
+        if (isCodeFile(rel) && files.length >= MAX_FILES) truncated = true;
+        return skipEntry();
       }
 
       const chunks: Buffer[] = [];
@@ -108,8 +127,12 @@ export async function fetchRepoFiles(
       });
       stream.on("end", () => {
         if (!skip) {
-          totalBytes += size;
-          files.push({ path: rel, content: Buffer.concat(chunks).toString("utf8") });
+          const content = Buffer.concat(chunks).toString("utf8");
+          if (isManifest) manifests[rel] = content;
+          if (wantCode) {
+            totalBytes += size;
+            files.push({ path: rel, content });
+          }
         }
         next();
       });
@@ -125,7 +148,7 @@ export async function fetchRepoFiles(
   if (files.length === 0) {
     throw new Error("No supported source files found in this repository.");
   }
-  return { files, truncated };
+  return { files, truncated, languageCounts, manifests };
 }
 
 // Approximate per-file churn + author count from recent commit history.

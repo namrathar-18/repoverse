@@ -22,6 +22,7 @@ import {
   parseRepoUrl,
   type RawFile,
 } from "./github";
+import { detectTechnologies } from "./technologies";
 
 function dirOf(path: string): string {
   const parts = path.split("/");
@@ -36,13 +37,14 @@ export async function analyzeRepo(url: string): Promise<RepoAnalysis> {
   const { owner, name } = parseRepoUrl(url);
   const meta = await getRepoMeta(owner, name);
 
-  const [{ files: raw, truncated }, churnData] = await Promise.all([
-    fetchRepoFiles(meta),
-    fetchChurn(meta).catch(() => ({
-      churn: new Map<string, number>(),
-      authors: new Map<string, Set<string>>(),
-    })),
-  ]);
+  const [{ files: raw, truncated, languageCounts, manifests }, churnData] =
+    await Promise.all([
+      fetchRepoFiles(meta),
+      fetchChurn(meta).catch(() => ({
+        churn: new Map<string, number>(),
+        authors: new Map<string, Set<string>>(),
+      })),
+    ]);
 
   const files: FileNode[] = raw.map((f: RawFile) => {
     const m = computeMetrics(f.content);
@@ -74,12 +76,20 @@ export async function analyzeRepo(url: string): Promise<RepoAnalysis> {
     for (const c of chunkFile(f.path, f.content)) chunks.push(c);
   }
 
-  const languages: Record<string, number> = {};
+  // Full language distribution across the whole repo (all file types), with a
+  // fallback to code-file languages if the tally came back empty.
+  const languages: Record<string, number> =
+    Object.keys(languageCounts).length > 0 ? { ...languageCounts } : {};
   let totalLoc = 0;
   for (const f of files) {
-    languages[f.language] = (languages[f.language] ?? 0) + 1;
+    if (Object.keys(languageCounts).length === 0) {
+      languages[f.language] = (languages[f.language] ?? 0) + 1;
+    }
     totalLoc += f.loc;
   }
+
+  const languagesPresent = new Set(Object.keys(languages));
+  const technologies = detectTechnologies(manifests, languagesPresent);
 
   const issues: Issue[] = detectIssues(raw, chunks, edges);
   const issueCounts = {
@@ -108,6 +118,7 @@ export async function analyzeRepo(url: string): Promise<RepoAnalysis> {
     layout,
     chunks,
     issues,
+    technologies,
     stats: {
       totalLoc,
       languages,

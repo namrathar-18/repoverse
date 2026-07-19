@@ -88,6 +88,23 @@ export default function ProjectView({ analysis }: { analysis: RepoAnalysis }) {
                     {analysis.repo.fileCount} files · {analysis.edges.length} deps
                   </span>
                 </div>
+                {(analysis.technologies ?? []).length > 0 && (
+                  <div className="mt-3">
+                    <div className="text-[10px] uppercase tracking-wider text-faint">
+                      Technologies detected
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {analysis.technologies.map((t) => (
+                        <span
+                          key={t}
+                          className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-xs text-accent"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

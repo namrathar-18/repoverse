@@ -21,6 +21,7 @@ export default async function ProjectDetail({
   // Normalize analyses saved before issues/health scoring existed.
   const analysis = project.analysis as unknown as RepoAnalysis;
   analysis.issues = analysis.issues ?? [];
+  analysis.technologies = analysis.technologies ?? [];
   analysis.stats.healthScore = analysis.stats.healthScore ?? 0;
   analysis.stats.issueCounts =
     analysis.stats.issueCounts ?? { high: 0, medium: 0, low: 0 };
